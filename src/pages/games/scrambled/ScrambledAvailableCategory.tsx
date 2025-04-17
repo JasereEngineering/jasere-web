@@ -32,25 +32,29 @@ const ScrambledAvailableCategory = ({ socket }: { socket: Socket | null }) => {
   const { categories, loading, game, triggerReplay, gamePin, trivia, time } =
     useSelector<RootState>(({ game }) => game) as GameState;
 
-  const [category, setCategory] = useState(null);
+  const [category, setCategory] = useState<string | null>(null);
   const [loader, setLoader] = useState(false);
 
-  const handleClick = (category: any) => {
-    if (category !== "new") dispatch(selectCategory(category));
-    if (replay) {
-      dispatch(fetchTrivia());
-    } else {
-      setCategory(category);
-      setTimeout(() => {
-        navigate(
-          category === "new"
-            ? ROUTES.SCRAMBLED_WORDS.NEW_GAME
-            : ROUTES.PLAY.SELECT_DIFFICULTY_FOR(
-                gameTitle?.toLowerCase() as string,
-              ),
-        );
-      }, 500);
-    }
+  const navigateToCategoryTrivia = (category: string) => {
+    
+    // if (category !== "new") dispatch(selectCategory(category));
+    // if (replay) {
+    //   dispatch(fetchTrivia());
+    // } else {
+    //   setCategory(category);
+    //   setTimeout(() => {
+    //     navigate(
+    //       category === "new"
+    //         ? ROUTES.SCRAMBLED_WORDS.NEW_GAME
+    //         : ROUTES.PLAY.SELECT_DIFFICULTY_FOR(
+    //             gameTitle?.toLowerCase() as string,
+    //           ),
+    //     );
+    //   }, 500);
+    // }
+
+    navigate( ROUTES.SCRAMBLED_WORDS.AVAILABLE_CATEGORY_TRIVIA );
+
   };
 
   useEffect(() => {
@@ -80,30 +84,9 @@ const ScrambledAvailableCategory = ({ socket }: { socket: Socket | null }) => {
     // eslint-disable-next-line
   }, [triggerReplay, socket]);
 
-  useEffect(() => {
-    socket?.on("start", (response: any) => {
-      if (response.statusCode !== "00") {
-        toast.error("an error occurred");
-        setLoader(false);
-      } else {
-        dispatch(joinGame(response.game_data));
-        navigate(
-          ROUTES.PLAY.BEGIN_GAME_FOR(
-            response.game_data.game_name.toLowerCase().replaceAll(" ", "-"),
-            response.game_data.game_session_id,
-          ),
-        );
-      }
-    });
-  }, [gamePin, socket, dispatch, navigate]);
-
   return (
     <AppLayout className="font-lal flex flex-col justify-between px-4 pt-[8rem] pb-[4.25rem]">
       {loading || loader ? <Loader /> : null}
-            
-        {/* <div className="h-[100px] justify-center w-full bg-[#FFFFFF]">
-          <h1>Game Bannner</h1>
-        </div> */}
 
       <div>
 
@@ -116,9 +99,14 @@ const ScrambledAvailableCategory = ({ socket }: { socket: Socket | null }) => {
           </div>
         </div>
 
-        <h5 className="text-[1.375rem] leading-[2.154rem] tracking-[-0.25px] capitalize">
-          Available Categories
-        </h5>
+        <div className="flex justify-between">
+          <h5 className="text-[1.375rem] ml-2 leading-[2.154rem] tracking-[-0.25px] capitalize">
+            Available Categories
+          </h5>
+
+          <img className="ml-auto" loading="lazy" src={check} alt="check" />
+          
+        </div>
             
 
             <br />
@@ -126,7 +114,7 @@ const ScrambledAvailableCategory = ({ socket }: { socket: Socket | null }) => {
 
         {categories?.map((c, i) => (
           <div
-            className={`border rounded-[20px] px-5 py-3 flex justify-between items-center  ${
+            className={`border rounded-[20px] px-5 py-3 flex ${
               category === c.category_id
                 ? `border-[${
                     colorMap[gameTitle?.toLowerCase() as keyof typeof colorMap]
@@ -135,7 +123,7 @@ const ScrambledAvailableCategory = ({ socket }: { socket: Socket | null }) => {
                   }]`
                 : "border-white"
             } ${i === categories.length - 1 ? "mb-[9rem]" : "mb-3"}`}
-            onClick={() => handleClick(c.category_id)}
+            onClick={() => navigateToCategoryTrivia(c.category_id)}
             key={i}
             style={{
               backgroundColor:
@@ -151,18 +139,17 @@ const ScrambledAvailableCategory = ({ socket }: { socket: Socket | null }) => {
             <h5 className="text-[1.375rem] leading-[2.154rem] tracking-[-0.25px] capitalize">
               {c.category_name}
             </h5>
-            {category === c.category_id ? (
-              <img loading="lazy" src={check} alt="check" />
-            ) : null}
+            <img loading="lazy" src={check} alt="check" />
+            <img className="ml-auto" loading="lazy" src={check} alt="check" />
           </div>
         ))}
       </div>
 
 
-      <button
+      {/* <button
       className="capitalize w-[3.2em] h-[3.2em] rounded-full bg-white font-lal text-[1.5rem] leading-[2.375rem] absolute right-10 tracking-[-0.1px] text-black flex fixed bottom-[4em]">
       
-    </button>
+    </button> */}
 
     </AppLayout>
   );
